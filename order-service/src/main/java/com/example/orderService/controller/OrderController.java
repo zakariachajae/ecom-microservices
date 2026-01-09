@@ -1,7 +1,8 @@
 package com.example.orderService.controller;
 
-import com.example.orderService.dto.ProductDTO;
 import com.example.orderService.entity.Order;
+import com.example.orderService.event.KafkaOrderEventPublisher;
+import com.example.orderService.event.RabbitMQOrderEventPublisher;
 import com.example.orderService.exception.ProductNotFoundException;
 import com.example.orderService.feign.ProductClient;
 import com.example.orderService.repository.OrderRepository;
@@ -20,6 +21,9 @@ public class OrderController {
 
     private final OrderRepository orderRepository;
     private final ProductClient productClient;
+    private final RabbitMQOrderEventPublisher rabbitPublisher;
+    private final KafkaOrderEventPublisher kafkaPublisher;
+
 
     @Value("${mes-config-ms.commandes-last}")
     private int days;
@@ -29,8 +33,12 @@ public class OrderController {
         try {
             order.setProduct(productClient.getProductById(order.getProductId()));
             order.setOrderDate(LocalDate.now());
-            return orderRepository.save(order);
+            Order savedOrder = orderRepository.save(order);
+            //rabbitPublisher.publishOrderCreatedEvent(savedOrder);
+            kafkaPublisher.publishOrderCreatedEvent(savedOrder);
+            return savedOrder;
         } catch (Exception e) {
+            e.printStackTrace();
             throw new ProductNotFoundException("Le produit " + order.getProductId() + " n'existe pas.");
         }
     }

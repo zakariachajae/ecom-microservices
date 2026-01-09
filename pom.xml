@@ -16,6 +16,7 @@
         <module>gateway-service</module>
         <module>client-interface-service</module>
         <module>auth-service</module>
+        <module>notification-service</module>
     </modules>
     <parent>
     <groupId>org.springframework.boot</groupId>
