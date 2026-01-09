@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: order-service
+  config:
+    import:
+      - "optional:configserver:http://localhost:8888"
+      - "vault://"
+
+  cloud:
+    vault:
+      uri: http://localhost:8200
+      token: my-root-token
+      kv:
+        enabled: true
